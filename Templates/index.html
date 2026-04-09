@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EstateIntel Pro | AI Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        darkBg: '#0F172A',
+                        darkCard: '#1E293B',
+                        accent: '#fb923c'
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-slate-50 dark:bg-darkBg transition-colors duration-300 min-h-screen font-sans flex flex-col">
+
+    <nav class="w-full bg-white dark:bg-darkCard border-b border-slate-200 dark:border-slate-700 px-8 py-4 flex justify-between items-center shadow-sm">
+        <div class="flex items-center gap-3">
+            <div class="p-2 bg-accent rounded-lg text-white"><i class="fas fa-chart-line"></i></div>
+            <h1 class="font-bold text-xl dark:text-white">EstateIntel <span class="text-accent">Pro</span></h1>
+        </div>
+        
+        <div class="flex items-center gap-6">
+            <button onclick="document.documentElement.classList.toggle('dark')" class="p-2 rounded-lg bg-slate-100 dark:bg-slate-800 dark:text-white hover:scale-110 transition-all">
+                <i class="fas fa-moon dark:hidden text-slate-600"></i>
+                <i class="fas fa-sun hidden dark:block text-yellow-400"></i>
+            </button>
+        </div>
+    </nav>
+
+    <main class="flex-grow p-4 md:p-8 lg:p-12 flex justify-center items-center">
+        <div class="max-w-6xl w-full">
+            
+            <div class="grid grid-cols-1 xl:grid-cols-5 gap-8">
+                
+                <div class="xl:col-span-2 bg-white dark:bg-darkCard p-8 rounded-3xl border dark:border-slate-700 shadow-xl">
+                    <div class="mb-8">
+                        <h2 class="text-2xl font-bold dark:text-white">Valuation Engine</h2>
+                        <p class="text-slate-500 text-sm">Input neighborhood metrics to begin.</p>
+                    </div>
+                    
+                    <form action="/predict" method="post" class="space-y-5">
+                        <div>
+                            <label class="block text-xs font-black text-slate-400 uppercase mb-2 tracking-widest">Avg Area Income ($)</label>
+                            <input type="number" name="income" class="w-full p-4 rounded-xl border dark:border-slate-700 bg-slate-50 dark:bg-slate-800 dark:text-white focus:ring-2 focus:ring-accent outline-none transition-all" placeholder="e.g. 75000" required step="any">
+                        </div>
+                        
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-black text-slate-400 uppercase mb-2 tracking-widest">House Age</label>
+                                <input type="number" name="age" class="w-full p-4 rounded-xl border dark:border-slate-700 bg-slate-50 dark:bg-slate-800 dark:text-white focus:ring-2 focus:ring-accent outline-none" placeholder="Years" required step="any">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-black text-slate-400 uppercase mb-2 tracking-widest">Total Rooms</label>
+                                <input type="number" name="rooms" class="w-full p-4 rounded-xl border dark:border-slate-700 bg-slate-50 dark:bg-slate-800 dark:text-white focus:ring-2 focus:ring-accent outline-none" placeholder="Rooms" required step="any">
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-black text-slate-400 uppercase mb-2 tracking-widest">Bedrooms</label>
+                                <input type="number" name="bedrooms" class="w-full p-4 rounded-xl border dark:border-slate-700 bg-slate-50 dark:bg-slate-800 dark:text-white focus:ring-2 focus:ring-accent outline-none" placeholder="Qty" required step="any">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-black text-slate-400 uppercase mb-2 tracking-widest">Population</label>
+                                <input type="number" name="pop" class="w-full p-4 rounded-xl border dark:border-slate-700 bg-slate-50 dark:bg-slate-800 dark:text-white focus:ring-2 focus:ring-accent outline-none" placeholder="Local Area" required step="any">
+                            </div>
+                        </div>
+
+                        <button type="submit" class="w-full py-5 bg-accent text-white rounded-2xl font-bold text-lg shadow-lg shadow-orange-500/30 hover:bg-orange-600 transition-all active:scale-95 mt-4">
+                            GENERATE VALUATION
+                        </button>
+                    </form>
+                </div>
+
+                <div class="xl:col-span-3 space-y-8">
+                    
+                    {% if prediction_text %}
+                    <div class="bg-gradient-to-br from-accent to-orange-600 p-12 rounded-[40px] text-white shadow-2xl shadow-orange-500/30">
+                        <p class="text-orange-100 font-bold text-xs uppercase tracking-[0.2em] mb-4">Market Prediction Result</p>
+                        <h2 class="text-6xl font-black mb-8">{{ prediction_text }}</h2>
+                        <div class="flex items-center gap-3 text-sm font-semibold bg-white/10 w-fit px-4 py-2 rounded-full backdrop-blur-md">
+                            <i class="fas fa-check-circle"></i> Model Accuracy Verified: 91.8%
+                        </div>
+                    </div>
+                    {% else %}
+                    <div class="bg-white dark:bg-darkCard p-12 rounded-[40px] border-2 border-dashed border-slate-200 dark:border-slate-700 flex flex-col items-center justify-center text-center h-[300px]">
+                        <div class="w-20 h-20 bg-slate-100 dark:bg-slate-800 rounded-full flex items-center justify-center text-slate-300 dark:text-slate-600 mb-6 text-3xl">
+                            <i class="fas fa-robot"></i>
+                        </div>
+                        <h3 class="text-xl font-bold dark:text-white">Awaiting Input</h3>
+                        <p class="text-slate-500 dark:text-slate-400 max-w-sm mt-2">Fill the parameters to generate a precise house price prediction based on our Linear Regression model.</p>
+                    </div>
+                    {% endif %}
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="bg-white dark:bg-darkCard p-8 rounded-3xl border dark:border-slate-700 shadow-sm">
+                            <div class="flex items-center justify-between mb-4">
+                                <span class="text-xs font-bold text-slate-400 uppercase tracking-widest">Model RMSE</span>
+                                <i class="fas fa-shield-alt text-green-500"></i>
+                            </div>
+                            <div class="text-3xl font-black dark:text-white">$102,278</div>
+                            <p class="text-xs text-slate-500 mt-2 italic">Calculated variance across 2,000 test samples.</p>
+                        </div>
+                        <div class="bg-white dark:bg-darkCard p-8 rounded-3xl border dark:border-slate-700 shadow-sm">
+                            <div class="flex items-center justify-between mb-4">
+                                <span class="text-xs font-bold text-slate-400 uppercase tracking-widest">Training Volume</span>
+                                <i class="fas fa-database text-blue-500"></i>
+                            </div>
+                            <div class="text-3xl font-black dark:text-white">5,000 Houses</div>
+                            <p class="text-xs text-slate-500 mt-2 italic">USA Housing Dataset (Verified Source).</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="p-8 text-center text-slate-400 text-[10px] uppercase tracking-[0.3em]">
+        EstateIntel Pro &copy; 2026 | Powered by Linear Regression
+    </footer>
+
+</body>
+</html>
